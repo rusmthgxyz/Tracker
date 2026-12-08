@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daily check-in</title>
+<meta name="claude:search" content="A private daily check-in tracker for mood, sleep, energy, anxiety, medication, symptoms and notes. Tap through a short form each day, see trend charts, and generate a summary to bring to a psychiatrist or therapist appointment. Similar to a mood diary or symptom journal. Calm teal look, works on phones.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef2f1;--s:#fff;--i:#1d2b3a;--m:#5b6b78;--a:#2f6f73;--as:#d9ecea;--w:#b4572f;--l:#d3dcdb;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111a1f;--s:#1a252b;--i:#e5eef0;--m:#97a8b1;--a:#72c4c2;--as:#243a3c;--w:#e69a74;--l:#2b3a42;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111a1f;--s:#1a252b;--i:#e5eef0;--m:#97a8b1;--a:#72c4c2;--as:#243a3c;--w:#e69a74;--l:#2b3a42;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--i);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:14px 14px 96px}
+h1,h2{font-family:"Iowan Old Style",Georgia,serif;font-weight:600;margin:0}
+h1{font-size:26px;margin-bottom:10px}
+h2{font-size:19px;margin-bottom:10px}
+.card{background:var(--s);border:1px solid var(--l);border-radius:14px;padding:14px;margin:0 0 12px}
+.f{margin:0 0 14px}.f:last-child{margin:0}
+.lb{font-weight:600;margin-bottom:6px}.lb small{display:block;font-weight:400;color:var(--m);font-size:13px}
+.row{display:grid;gap:5px}.n10{grid-template-columns:repeat(10,1fr)}.n5{grid-template-columns:repeat(5,1fr)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button,input,textarea{font:inherit;color:var(--i)}
+.sg{border:1px solid var(--l);background:transparent;border-radius:8px;padding:10px 0;cursor:pointer}
+.sg.on{background:var(--a);border-color:var(--a);color:var(--bg);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--l);background:transparent;border-radius:999px;padding:8px 13px;cursor:pointer}
+.chip.on{background:var(--as);border-color:var(--a)}
+label{display:block;font-size:14px;color:var(--m)}
+input,textarea{width:100%;background:var(--bg);border:1px solid var(--l);border-radius:8px;padding:9px;margin-top:4px}
+textarea{resize:vertical;min-height:64px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.hd{display:flex;gap:8px;align-items:center;margin-bottom:6px}.hd input{margin:0;text-align:center}
+.ic{width:44px;height:44px;flex:none;border:1px solid var(--l);background:var(--s);border-radius:10px;font-size:22px;cursor:pointer}
+.st{color:var(--m);font-size:13px;margin:4px 0 12px}
+.btn{border:1px solid var(--a);background:var(--a);color:var(--bg);border-radius:10px;padding:11px 16px;cursor:pointer;font-weight:600}
+.btn.ghost{background:transparent;color:var(--a)}.btn.warn{background:transparent;border-color:var(--w);color:var(--w)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--s);border:1px solid var(--l);border-radius:14px;padding:12px}.stat b{font:600 24px "Iowan Old Style",Georgia,serif;display:block}.stat span{color:var(--m);font-size:13px}
+svg{width:100%;height:auto;display:block}.gl{stroke:var(--l);stroke-width:1}.ax{fill:var(--m);font-size:9px}
+.ln{fill:none;stroke-width:2;stroke-linejoin:round}.l1{stroke:var(--a)}.l2{stroke:var(--w)}.dt.l1{fill:var(--a)}.dt.l2{fill:var(--w)}
+.lg{display:flex;gap:14px;font-size:13px;color:var(--m);margin-top:4px}.lg i{display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle}
+.i1{background:var(--a)}.i2{background:var(--w)}
+.hi{display:block;width:100%;text-align:left;background:var(--s);border:1px solid var(--l);border-radius:12px;padding:11px 13px;margin-bottom:8px;cursor:pointer}
+.hi small{display:block;color:var(--m)}
+.q{display:flex;gap:8px;align-items:center;margin-bottom:6px}.q span{flex:1}.q button{border:0;background:none;color:var(--w);cursor:pointer;padding:8px}
+#sum{min-height:260px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--s);border-top:1px solid var(--l);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;background:none;padding:14px 4px;color:var(--m);cursor:pointer;font-size:14px}
+nav button.on{color:var(--a);font-weight:700;box-shadow:inset 0 3px 0 var(--a)}
+.note{color:var(--m);font-size:13px}
+.pr{display:none}
+@media print{body{background:#fff!important;color:#000!important}nav,.btn,.chips,.noprint,.st,textarea{display:none!important}.pr{display:block!important;white-space:pre-wrap;color:#000;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace}main{padding:0}.card{border:0;padding:0;background:#fff}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mem={};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return mem[k]!==undefined?mem[k]:d}},set(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let E=store.get('mt-e',{}),Q=store.get('mt-q',[]);
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+const fd=(d,long)=>new Date(d+'T00:00').toLocaleDateString(undefined,long?{weekday:'short',day:'numeric',month:'short',year:'numeric'}:{day:'numeric',month:'short'});
+let tab='today',date=today(),range=30,delArm=false;
+const cur=()=>E[date]||{};
+const SY=['Racing thoughts','Low mood','Panic or intense anxiety','Intrusive thoughts','Restlessness','Fatigue','Trouble concentrating','Headache','Nausea or stomach upset','Dizziness','Dry mouth','Vivid dreams'];
+const DID=['Went outside','Saw or spoke with someone','Ate regular meals','Did something I enjoyed','Worked or studied'];
+const MED=['Taken as prescribed','Partly','Missed','No medication'];
+function sh(e){if(!e||!e.bed||!e.wake)return null;const[a,b]=e.bed.split(':').map(Number),[c,d]=e.wake.split(':').map(Number);let m=c*60+d-(a*60+b);if(m<=0)m+=1440;return Math.round(m/6)/10}
+function set(k,v){let e=E[date];if(!e)e=E[date]={};if(v===''||v===undefined||(Array.isArray(v)&&!v.length))delete e[k];else e[k]=v;if(!Object.keys(e).length)delete E[date];store.set('mt-e',E);const s=$('#st');if(s)s.textContent=E[date]?'Saved on this device':'Nothing logged for this day yet'}
+const sc=(k,l,h,n)=>{const v=cur()[k];let b='';for(let i=1;i<=n;i++)b+=`<button type="button" class="sg${v===i?' on':''}" data-t="n" data-k="${k}" data-v="${i}">${i}</button>`;return`<div class="f"><div class="lb">${l}<small>${h}</small></div><div class="row n${n}">${b}</div></div>`};
+const ch=(k,l,o,m)=>{const v=cur()[k];return`<div class="f"><div class="lb">${l}</div><div class="chips">${o.map(x=>`<button type="button" class="chip${(m?(v||[]).includes(x):v===x)?' on':''}" data-t="${m?'m':'s'}" data-k="${k}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`};
+const num=(k,l)=>`<label>${l}<input type="number" inputmode="decimal" min="0" data-i="${k}" value="${esc(cur()[k])}"></label>`;
+function vToday(){const e=cur(),h=sh(e);return`<h1>Daily check-in</h1>
+<div class="hd"><button class="ic" data-a="prev" aria-label="Previous day">‹</button><input type="date" id="dt" data-a="date" value="${date}" max="${today()}" aria-label="Date"><button class="ic" data-a="next" aria-label="Next day">›</button></div>
+<p class="st" id="st">${E[date]?'Saved on this device':'Nothing logged for this day yet'}</p>
+<section class="card"><h2>Mood and mind</h2>${sc('mood','Mood','1 very low · 10 very high',10)}${sc('energy','Energy','1 drained · 5 plenty',5)}${sc('conc','Concentration','1 scattered · 5 focused',5)}${sc('anx','Anxiety','1 calm · 5 severe',5)}${sc('irr','Irritability','1 patient · 5 very irritable',5)}${sc('mot','Motivation','1 none · 5 high',5)}</section>
+<section class="card"><h2>Sleep</h2><div class="two"><label>Went to bed<input type="time" data-i="bed" value="${esc(e.bed)}"></label><label>Woke up<input type="time" data-i="wake" value="${esc(e.wake)}"></label></div><p class="st" id="sh">${h!=null?'About '+h+' h from bed to wake-up':'Enter both times to see the total'}</p>${sc('sq','Sleep quality','1 poor · 5 great',5)}${num('wk','Times woken during the night')}</section>
+<section class="card"><h2>Medication</h2>${ch('med','Today’s dose',MED)}<div class="f"><label>Time taken<input type="time" data-i="medt" value="${esc(e.medt)}"></label></div><div class="f"><label>Side effects or reactions<input type="text" data-i="se" value="${esc(e.se)}"></label></div></section>
+<section class="card"><h2>Body and habits</h2>${ch('app','Appetite',['Low','Normal','High'])}<div class="three">${num('alc','Alcohol (drinks)')}${num('caf','Caffeine (cups)')}${num('ex','Exercise (min)')}</div></section>
+<section class="card"><h2>Symptoms today</h2>${ch('sym','Tap any that apply',SY,1)}${ch('did','What I did',DID,1)}</section>
+<section class="card"><h2>Notes</h2><div class="f"><label>Stressful or notable events<textarea data-i="ev">${esc(e.ev)}</textarea></label></div><div class="f"><label>Anything else to remember<textarea data-i="nt">${esc(e.nt)}</textarea></label></div></section>
+${E[date]?`<button class="btn warn" data-a="del">${delArm?'Tap again to delete this day':'Delete this day'}</button>`:''}`}
+const lastDays=n=>{const a=[],d=new Date();d.setDate(d.getDate()-n+1);for(let i=0;i<n;i++){a.push(ymd(d));d.setDate(d.getDate()+1)}return a};
+const L_=()=>lastDays(range).map(d=>E[d]&&Object.assign({date:d},E[d])).filter(Boolean);
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const avg=(L,f)=>mean(L.map(f).filter(v=>typeof v==='number'));
+const fx=(x,n=1)=>x==null?'–':x.toFixed(n);
+function chart(t,min,max,ser){const days=lastDays(range),W=320,H=112,p=22,x=i=>p+(W-p-6)*i/Math.max(days.length-1,1),y=v=>H-16-(H-28)*(v-min)/(max-min);let g='',s='',any=0;
+[min,(min+max)/2,max].forEach(v=>g+=`<line x1="${p}" x2="${W-6}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${p-4}" y="${y(v)+3}" class="ax" text-anchor="end">${v}</text>`);
+ser.forEach(r=>{let seg=[],c=[];days.forEach((d,i)=>{const v=E[d]?r.f(E[d]):null;if(v==null){if(c.length)seg.push(c);c=[]}else{c.push([x(i),y(v)]);any=1}});if(c.length)seg.push(c);
+seg.forEach(a=>{if(a.length>1)s+=`<polyline class="ln ${r.c}" points="${a.map(q=>q.join(',')).join(' ')}"/>`;if(a.length<2||days.length<=31)a.forEach(q=>s+=`<circle class="dt ${r.c}" cx="${q[0]}" cy="${q[1]}" r="2.6"/>`)})});
+return`<section class="card"><h2>${t}</h2>${any?`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t}, last ${range} days">${g}${s}<text x="${p}" y="${H-3}" class="ax">${fd(days[0])}</text><text x="${W-6}" y="${H-3}" class="ax" text-anchor="end">${fd(days[days.length-1])}</text></svg>`:'<p class="note">No entries in this period yet.</p>'}<div class="lg">${ser.map(r=>`<span><i class="${r.c==='l1'?'i1':'i2'}"></i>${r.n}</span>`).join('')}</div></section>`}
+const rangeBtns=()=>`<div class="chips" style="margin-bottom:12px">${[7,14,30,90].map(n=>`<button class="chip${range===n?' on':''}" data-a="range" data-v="${n}">${n} days</button>`).join('')}</div>`;
+function medRate(L){const a=L.filter(e=>e.med&&e.med!=='No medication');return a.length?Math.round(100*a.filter(e=>e.med==='Taken as prescribed').length/a.length):null}
+function vTrends(){const L=L_(),mr=medRate(L);return`<h1>Trends</h1>${rangeBtns()}<div class="stats"><div class="stat"><b>${L.length}</b><span>days logged</span></div><div class="stat"><b>${fx(avg(L,e=>e.mood))}</b><span>average mood</span></div><div class="stat"><b>${fx(avg(L,sh))} h</b><span>average sleep</span></div><div class="stat"><b>${mr==null?'–':mr+'%'}</b><span>doses taken as prescribed</span></div></div>
+${chart('Mood',1,10,[{n:'Mood',c:'l1',f:e=>e.mood}])}${chart('Sleep (hours)',0,12,[{n:'Hours',c:'l1',f:sh}])}${chart('Energy and anxiety',1,5,[{n:'Energy',c:'l1',f:e=>e.energy},{n:'Anxiety',c:'l2',f:e=>e.anx}])}${chart('Irritability and concentration',1,5,[{n:'Irritability',c:'l2',f:e=>e.irr},{n:'Concentration',c:'l1',f:e=>e.conc}])}`}
+function vHist(){const k=Object.keys(E).sort().reverse();return`<h1>History</h1>${k.length?k.map(d=>{const e=E[d],h=sh(e);return`<button class="hi" data-a="open" data-d="${d}"><b>${fd(d,1)}</b><small>${[e.mood!=null?'Mood '+e.mood:'',h!=null?h+' h sleep':'',e.med||'',e.sym?e.sym.length+' symptoms':''].filter(Boolean).join(' · ')||'Notes only'}</small></button>`}).join(''):'<p class="note">Nothing logged yet. Your entries will appear here.</p>'}`}
+function summary(){const L=L_(),days=lastDays(range),T=[];const mr=medRate(L);
+T.push(`Check-in summary: ${fd(days[0])} to ${fd(days[days.length-1])} (${range} days)`,`Days logged: ${L.length} of ${range}`,'');
+T.push('AVERAGES',`Mood (1-10): ${fx(avg(L,e=>e.mood))}`,`Energy (1-5): ${fx(avg(L,e=>e.energy))}`,`Concentration (1-5): ${fx(avg(L,e=>e.conc))}`,`Anxiety (1-5): ${fx(avg(L,e=>e.anx))}`,`Irritability (1-5): ${fx(avg(L,e=>e.irr))}`,`Motivation (1-5): ${fx(avg(L,e=>e.mot))}`,'');
+const mo=L.filter(e=>typeof e.mood==='number').sort((a,b)=>a.mood-b.mood);if(mo.length)T.push(`Lowest mood: ${mo[0].mood} on ${fd(mo[0].date)}`,`Highest mood: ${mo[mo.length-1].mood} on ${fd(mo[mo.length-1].date)}`,'');
+T.push('SLEEP',`Average: ${fx(avg(L,sh))} h, quality ${fx(avg(L,e=>e.sq))}/5`,`Average night wakings: ${fx(avg(L,e=>e.wk))}`,'');
+const ma=L.filter(e=>e.med&&e.med!=='No medication');T.push('MEDICATION',ma.length?`Taken as prescribed: ${mr}% of ${ma.length} logged days (partly: ${ma.filter(e=>e.med==='Partly').length}, missed: ${ma.filter(e=>e.med==='Missed').length})`:'No medication logged');
+const se=L.filter(e=>e.se);se.slice(-8).forEach(e=>T.push(`Side effect, ${fd(e.date)}: ${e.se}`));T.push('');
+T.push('HABITS',`Alcohol: ${fx(avg(L,e=>e.alc))} drinks/day on logged days`,`Caffeine: ${fx(avg(L,e=>e.caf))} cups/day`,`Exercise: ${fx(avg(L,e=>e.ex),0)} min/day`,'');
+const c={};L.forEach(e=>(e.sym||[]).forEach(s=>c[s]=(c[s]||0)+1));const top=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,8);
+T.push('MOST FREQUENT SYMPTOMS',...(top.length?top.map(([s,n])=>`${s}: ${n} days`):['None logged']),'');
+const ev=L.filter(e=>e.ev);if(ev.length){T.push('NOTABLE EVENTS');ev.slice(-12).forEach(e=>T.push(`${fd(e.date)}: ${e.ev}`));T.push('')}
+const nt=L.filter(e=>e.nt);if(nt.length){T.push('NOTES');nt.slice(-12).forEach(e=>T.push(`${fd(e.date)}: ${e.nt}`));T.push('')}
+if(Q.length){T.push('QUESTIONS FOR THE APPOINTMENT');Q.forEach((q,i)=>T.push(`${i+1}. ${q}`))}
+return T.join('\n')}
+function vVisit(){return`<h1>Appointment</h1>${rangeBtns()}<section class="card"><h2>Summary to bring</h2><textarea id="sum" readonly>${esc(summary())}</textarea><pre class="pr">${esc(summary())}</pre><p class="st" id="cp"></p><button class="btn" data-a="copy">Copy summary</button></section>
+<section class="card noprint"><h2>Questions for my psychiatrist</h2>${Q.map((q,i)=>`<div class="q"><span>${esc(q)}</span><button data-a="rmq" data-i="${i}" aria-label="Remove question">Remove</button></div>`).join('')||'<p class="note">Add questions as they come to you.</p>'}<div class="two" style="grid-template-columns:1fr auto;align-items:end"><label>New question<input type="text" id="nq"></label><button class="btn ghost" data-a="addq">Add</button></div></section>
+<section class="card noprint"><h2>Backup</h2><p class="note">Entries live only in this browser. Clearing browser data erases them, so copy a backup now and then.</p><textarea id="bk" aria-label="Backup data" placeholder="Backup text appears here. To restore, paste it here and tap Import."></textarea><div class="chips" style="margin-top:8px"><button class="btn ghost" data-a="exp">Show backup</button><button class="btn ghost" data-a="imp">Import</button></div><p class="st" id="bm"></p></section>
+<p class="note noprint">If you ever have thoughts of harming yourself, don’t wait for your appointment: contact your psychiatrist or emergency services (112 in Portugal and the EU).</p>`}
+function render(){$('#app').innerHTML={today:vToday,trends:vTrends,hist:vHist,visit:vVisit}[tab]();$('#nav').innerHTML=[['today','Today'],['trends','Trends'],['hist','History'],['visit','Visit']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-a="tab" data-v="${k}">${l}</button>`).join('')}
+function shift(n){const d=new Date(date+'T00:00');d.setDate(d.getDate()+n);const nd=ymd(d);if(nd>today())return;date=nd;delArm=false;render()}
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-t],[data-a]');if(!b)return;const D=b.dataset;
+if(D.t){const c=cur(),k=D.k,v=D.v;if(D.t==='n')set(k,c[k]==+v?undefined:+v);else if(D.t==='s')set(k,c[k]===v?undefined:v);else{const a=(c[k]||[]).slice(),i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);set(k,a)}render();return}
+const a=D.a;
+if(a==='tab'){tab=D.v;render();scrollTo(0,0)}
+else if(a==='prev')shift(-1);else if(a==='next')shift(1);
+else if(a==='range'){range=+D.v;render()}
+else if(a==='open'){date=D.d;tab='today';delArm=false;render();scrollTo(0,0)}
+else if(a==='del'){if(!delArm){delArm=true;render();return}delete E[date];store.set('mt-e',E);delArm=false;render()}
+else if(a==='addq'){const i=$('#nq'),v=i.value.trim();if(v){Q.push(v);store.set('mt-q',Q);render()}}
+else if(a==='rmq'){Q.splice(+D.i,1);store.set('mt-q',Q);render()}
+else if(a==='copy'){const t=$('#sum');try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();try{document.execCommand('copy')}catch(_){}}$('#cp').textContent='Copied. Paste it into a message or note.'}
+else if(a==='exp'){$('#bk').value=JSON.stringify({e:E,q:Q});$('#bk').select();$('#bm').textContent='Copy this text and keep it somewhere safe.'}
+else if(a==='imp'){try{const o=JSON.parse($('#bk').value);Object.assign(E,o.e||{});(o.q||[]).forEach(q=>Q.includes(q)||Q.push(q));store.set('mt-e',E);store.set('mt-q',Q);render();$('#bm').textContent='Imported.'}catch(e){$('#bm').textContent='That text is not a valid backup. Paste the full backup and try again.'}}
+});
+document.addEventListener('input',ev=>{const i=ev.target,k=i.dataset.i;if(!k)return;let v=i.value;if(i.type==='number')v=v===''?undefined:+v;set(k,v);if(k==='bed'||k==='wake'){const h=sh(cur()),s=$('#sh');if(s)s.textContent=h!=null?'About '+h+' h from bed to wake-up':'Enter both times to see the total'}});
+document.addEventListener('change',ev=>{if(ev.target.id==='dt'&&ev.target.value&&ev.target.value<=today()){date=ev.target.value;delArm=false;render()}});
+render();
+</script>
+</body>
+</html>
