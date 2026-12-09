@@ -16,6 +16,7 @@ jobs:
           java-version: 17
       - run: mkdir -p www && cp index.html www/
       - run: npm install
+      - run: cp node_modules/jspdf/dist/jspdf.umd.min.js www/
       - run: npx cap add android
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
